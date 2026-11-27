@@ -7,5 +7,5 @@
 
 ## 2. Hosted submission
 
-- [ ] 2.1 Publish OpenSpec to the designated DIC4 repository and verify its URL.
+- [x] 2.1 Publish OpenSpec to the designated DIC4 repository and verify its URL.
 - [ ] 2.2 Import the draft into Overleaf, compile there and verify the project link.
