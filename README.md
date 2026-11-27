@@ -1,8 +1,8 @@
 # DIC4 — Energy Detective
 
-[閱讀論文 PDF](main.pdf) · [查看 OpenSpec](openspec/changes/draft-ieee-paper/specs/conference-draft/spec.md) · [將論文匯入 Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Fmaplenight0918%2FDIC4-Overleaf-draft%2Fmain%2FDIC4-Overleaf.zip)
+[開啟 Overleaf 論文](https://www.overleaf.com/project/6b095a843df0e5ac057e4ce0/share#92d1b1e86b8eba18864b9dd6d71edede21c942e2affc2259) · [閱讀論文 PDF](main.pdf) · [查看 OpenSpec](openspec/changes/draft-ieee-paper/specs/conference-draft/spec.md) · [將論文匯入 Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Fmaplenight0918%2FDIC4-Overleaf-draft%2Fmain%2FDIC4-Overleaf.zip)
 
-英文主檔 [main.tex](main.tex) 採 IEEEtran conference 模式，內含架構圖與參考文獻。點選匯入連結會在 Overleaf 開啟建立專案的流程，也可在 New Project → Upload Project 手動上傳 [ZIP](DIC4-Overleaf.zip)。課程用的 Overleaf 共用閱讀連結待專案建立後補上。
+英文主檔 [main.tex](main.tex) 採 IEEEtran conference 模式，內含架構圖與參考文獻。點選匯入連結會在 Overleaf 開啟建立專案的流程，也可在 New Project → Upload Project 手動上傳 [ZIP](DIC4-Overleaf.zip)。
 
 在本資料夾執行 `openspec validate draft-ieee-paper --strict` 可檢查規格結構。
 
