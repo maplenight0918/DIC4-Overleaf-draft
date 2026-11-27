@@ -1,0 +1,4 @@
+schema: spec-driven
+context: |
+  DIC4 describes the Energy Detective proposal for an IEEE conference draft.
+  The agreed building investigation design and offline evaluation are from DIC3.

@@ -1,0 +1,57 @@
+\documentclass[conference]{IEEEtran}
+\title{Energy Detective: An Evidence-Grounded Agent Architecture for Building Electricity Anomaly Investigation}
+\author{\IEEEauthorblockN{Ru-Zhen Hou, Chi-Hsun Tsai, Jui-Piao Chen, and Ping-Jung Shih}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+National Chung Hsing University, Taichung, Taiwan}}
+\begin{document}
+\maketitle
+\begin{abstract}
+An unexpected weekend load can justify checking a building's operating schedule, but a meter alone cannot establish which equipment caused the increase. We propose Energy Detective for facilities staff investigating such events. The agent selects bounded analysis tools. Deterministic calculations produce reference demand, candidate intervals and evidence supporting each numerical claim. A worked example shows how a missing hour changes the reported event. We specify an offline comparison on Building Data Genome 2 that evaluates demand estimation, report quality and the cost of adaptive tool selection. Implementation and empirical evaluation are pending.
+\end{abstract}
+\begin{IEEEkeywords}
+building energy management, electricity metering, anomaly detection, intelligent agents
+\end{IEEEkeywords}
+\section{Introduction}
+A campus facilities manager asks why Saturday evening consumption was high. Is the meter record usable? By how much did demand depart from a reasonable baseline? Which operational record would help explain the departure? An aggregate meter can support the first two judgments. The third depends on context such as weather, occupancy schedules or an equipment log.
+
+Building Data Genome 2 (BDG2) supplies historical meter readings, site weather and metadata for replaying this investigation~\cite{bdg}. Prior work has explored language models for extracting and analyzing building automation time series~\cite{bas}. At a site with only a whole-building meter, equipment-level context can be sparse. Following the observation-guided tool selection explored by ReAct~\cite{react}, we propose a bounded choice. After observing a candidate event, the agent may request an applicable contextual check. Our research question is whether this choice reduces unnecessary analysis while preserving the evidence a reviewer needs.
+\section{Investigation Method}
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbox{Building, meter and investigation period}\\
+$\downarrow$\\
+\fbox{Quality checks, reference demand and events}\\
+$\downarrow$\\
+\fbox{Context checks selected from available evidence}\\
+$\downarrow$\\
+\fbox{Claim verification and investigation report}
+\end{tabular}
+\caption{Investigation stages. If a context check fails, the report retains the earlier numerical evidence.}
+\label{fig:pipeline}
+\end{figure}
+Figure~\ref{fig:pipeline} follows a single request. The quality check retains valid zero readings, masks conflicting duplicates and records gaps. The analysis uses hourly interval energy in kWh. Unknown time-zone information disables claims about operating hours. Narrowing a display window preserves the fitted baselines and thresholds.
+
+Let $y_t$ be the interval energy. Baseline B0 is the median of valid training observations. B1 uses the training median for the same weekday and hour as $t$. For each baseline $b_t$, the calibration threshold is the linearly interpolated 99th percentile of $|y_t-b_t|$ on the calibration set. A test interval becomes a candidate when its absolute residual strictly exceeds this threshold. Adjacent candidates form one event while their signs agree. A gap, a change of sign or an unflagged hour ends the event.
+
+The agent may request a schedule check if a reliable time reference and an operating schedule exist. Each numerical claim must match an evidence record in identifier, field, building, interval, unit and value. A mismatch triggers a fixed report generated from validated evidence. The report records missing context and the next document to inspect. Even when a number matches, a reviewer must assess whether it supports the proposed interpretation.
+\section{Worked Investigation}
+Consider four consecutive weekend hours, each with 180~kWh observed and 120~kWh expected. With a threshold of 30~kWh, all four residuals are positive and exceed the threshold. Their sum is 240~kWh above baseline. If the third observation is missing, the analysis yields two events: 120~kWh over the first two hours and 60~kWh over the fourth. These constructed inputs illustrate what a reviewer can recalculate from the event record.
+
+A report could recommend retrieving the Saturday schedule to check for extended operation. If that schedule is unavailable, an operating-hours explanation remains an open question. A facilities manager could supply a work order or occupancy record as additional evidence.
+\section{Offline Evaluation Plan}
+We will select the first qualifying office or education building by sorted identifier and the earliest eligible 12-week period. Each chronological segment must have at least 90\% valid hourly observations. Each weekday-hour training group must contain at least four observations. The first eight weeks fit both baselines, the next two calibrate each threshold and the final two are held out for evaluation.
+
+\textit{Baseline accuracy.} We will compare mean absolute error in kWh on the same valid test intervals and report coverage and sample counts. On a separate test copy we will inject one-hour spikes, four-hour increases and six-hour zero runs. We will report actual event counts and distinguish newly detected injections from those placed in already flagged periods.
+
+\textit{Value of planning.} We will compare a fixed template, a fixed workflow with language generation, and the bounded agent on common B1 evidence. For the two language-model conditions we will hold the model and reporting prompt fixed. Across ten cases with three repetitions, we will record task completion, claim correctness, rule evaluations, token use and elapsed time. Fewer rule checks can coexist with greater latency, so each cost is reported separately.
+
+\textit{Verification.} Offline tests will change evidence identifiers, values, units and the referenced building or period in otherwise valid drafts. We will count both rejected corruptions and incorrectly rejected controls. Two reviewers will assess causal statements, including a case whose numerical citation is valid but whose equipment attribution lacks support.
+\section{Limitations and Conclusion}
+The evaluation design covers one building selected for data availability. Weather variability, operational changes and atypical loads in the training period can all affect reference demand. Synthetic perturbations reveal sensitivity to specified changes. Measuring field fault detection would require independently confirmed events. The proposed experiment can determine whether adaptive tool selection earns its additional cost in this setting, including the possibility that a fixed workflow provides the same evidence more cheaply.
+\begin{thebibliography}{3}
+\bibitem{bdg} C. Miller et al., The Building Data Genome Project 2, energy meter data from the ASHRAE Great Energy Predictor III competition, \emph{Scientific Data}, vol. 7, art. 368, 2020, doi: 10.1038/s41597-020-00712-x.
+\bibitem{bas} O. B. Mulayim, A. K. Prakash, L. Paul, and M. Pritoni, Extraction and analysis of time series data from building automation systems using large language models, 2025, doi: 10.20357/B73W4C.
+\bibitem{react} S. Yao et al., ReAct: Synergizing reasoning and acting in language models, in \emph{Proc. ICLR}, 2023.
+\end{thebibliography}
+\end{document}
